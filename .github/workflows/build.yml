@@ -21,17 +21,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
 
       - name: Extract plugin source
         run: |
-          ZIP=$(find . -maxdepth 2 -name "DeSMas_Part7.5_Plugin_Files.zip" | head -n 1)
+          ZIP=$(find . -type f -iname "*.zip" -not -path "./.git/*" | head -n 1)
           if [ -z "$ZIP" ]; then
-            echo "Plugin ZIP not found!"
+            echo "ERROR: Source ZIP not found!"
             exit 1
           fi
           mkdir -p extracted
           unzip -o "$ZIP" -d extracted
+          test -f extracted/plugin/pom.xml
 
       - name: Build plugin
         run: |
@@ -40,7 +40,7 @@ jobs:
       - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: DeSMas-Decorations-Paper-26.2
-          path: extracted/plugin/target/*.jar
+          name: DeSMas-Decorations-Part-7.5
+          path: extracted/plugin/target/DesmasDecorations-7.5.0.jar
           if-no-files-found: error
           
