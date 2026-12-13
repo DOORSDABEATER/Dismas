@@ -24,14 +24,16 @@ jobs:
 
       - name: Extract plugin source
         run: |
-          ZIP=$(find . -type f -iname "*.zip" -not -path "./.git/*" | head -n 1)
-          if [ -z "$ZIP" ]; then
-            echo "ERROR: Source ZIP not found!"
-            exit 1
-          fi
+          ZIP=$(find . -maxdepth 2 -type f -iname "*.zip" | head -n 1)
+          test -n "$ZIP" || { echo "ZIP not found"; exit 1; }
           mkdir -p extracted
           unzip -o "$ZIP" -d extracted
           test -f extracted/plugin/pom.xml
+
+      - name: Fix Paper API dependency
+        run: |
+          sed -i 's/26.2.build.135-alpha/26.2.build.129-stable/g' extracted/plugin/pom.xml
+          grep -n -A2 -B2 'paper-api' extracted/plugin/pom.xml
 
       - name: Build plugin
         run: |
@@ -41,6 +43,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DeSMas-Decorations-Part-7.5
-          path: extracted/plugin/target/DesmasDecorations-7.5.0.jar
+          path: extracted/plugin/target/*.jar
           if-no-files-found: error
           
